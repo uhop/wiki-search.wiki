@@ -1,6 +1,7 @@
 ### wiki-search
 
 - [Home](Home)
+- [Add Search to your wiki](Add-Search)
 - [Overview](Overview)
 - [Architecture](Architecture)
 - [Design Decisions](Design-Decisions)

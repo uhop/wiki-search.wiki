@@ -8,6 +8,62 @@
   "docs": [
     {
       "id": 0,
+      "page": "Add-Search",
+      "title": "Add search to your wiki",
+      "heading": "Add search to your wiki",
+      "anchor": "add-search-to-your-wiki",
+      "text": "Three steps — build an index, commit it, link search — then keep it fresh as your wiki changes."
+    },
+    {
+      "id": 1,
+      "page": "Add-Search",
+      "title": "Add search to your wiki",
+      "heading": "1. Build the index",
+      "anchor": "1-build-the-index",
+      "text": "Your wiki is a git repo. Clone it and run the builder. It needs Node; npx fetches the tool on the fly, nothing to install: git clone https://github.com/OWNER/REPO.wiki.git cd REPO.wiki npx wiki-search-index --wiki . # → ./search-index.json It infers OWNER/REPO from the wiki's git remote (add --repo OWNER/REPO if it can't). No npm? Run from source instead: git clone https://github.com/uhop/wiki-search && node wiki-search/builder/wiki-index.mjs --wiki ."
+    },
+    {
+      "id": 2,
+      "page": "Add-Search",
+      "title": "Add search to your wiki",
+      "heading": "2. Commit the index into your wiki",
+      "anchor": "2-commit-the-index-into-your-wiki",
+      "text": "git add search-index.json git commit -m \"Add search index\" git push It's now served at https://raw.githubusercontent.com/wiki/OWNER/REPO/search-index.json (CORS-open) — which is what the search app fetches."
+    },
+    {
+      "id": 3,
+      "page": "Add-Search",
+      "title": "Add search to your wiki",
+      "heading": "3. Add a Search section",
+      "anchor": "3-add-a-search-section",
+      "text": "Drop this into your Home.md (and/or Sidebar.md), replacing OWNER/REPO: Search 🔍 Search this wiki · install the bookmarklet to search in place · or use GitHub's own search box. Done — readers can search via the link immediately, or install the bookmarklet for in-page results."
+    },
+    {
+      "id": 4,
+      "page": "Add-Search",
+      "title": "Add search to your wiki",
+      "heading": "One bookmarklet, every wiki",
+      "anchor": "one-bookmarklet-every-wiki",
+      "text": "The bookmarklet isn't per-wiki. It reads the page you're on when you click it and searches that wiki — so you install it once (from the install page) and it works on every GitHub wiki that has an index, including yours. That's why your Search section just points at the install page instead of pasting install steps into every wiki."
+    },
+    {
+      "id": 5,
+      "page": "Add-Search",
+      "title": "Add search to your wiki",
+      "heading": "Keep the index fresh",
+      "anchor": "keep-the-index-fresh",
+      "text": "The index is a snapshot taken at build time. When you add or edit pages, rebuild and commit it or the new content won't be searchable. The builder is deterministic, so a rebuild only changes search-index.json when the content actually changed — which makes \"only if anything changed\" easy to automate. Manually (simplest): rerun steps 1–2 after editing. Let an agent do it: ask your coding agent (e.g. Claude Code) to rebuild and commit whenever you touch the wiki — or run it on any periodic job, committing only when the index changed: npx wiki-search-index --wiki . git diff --quiet -- search-index.json || { git commit -am \"Update search index\" && git push; } With GitHub Actions (optional): a workflow in your main repo can rebuild the wiki's index automatically. GitHub fires the gollum event when a wiki page changes, and a nightly schedule is a loop-free safety net; the default GITHUBTOKEN (with contents: write) can push back to your own wiki. .github/workflows/wiki-search-index.yml — in your MAIN repo name: Rebuild wiki search index on: gollum: # a wiki page was created/edited schedule: - cron: '17 4 ' # nightly safety net workflowdispatch: permissions: contents: write jobs: reindex: runs-on: ubuntu-latest steps: - uses: actions/checkout@v4 with: repository: ${{ github.repository }}.wiki token: ${{ secrets.GITHUBTOKEN }} - uses: actions/setup-node@v4 with: node-version: 20 - run: npx --yes wiki-search-index --wiki . --repo ${{ github.repository }} - name: Commit if changed run: | git config user.name \"github-actions[bot]\" git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\" git diff --quiet -- search-index.json && exit 0 git commit -am \"Update search index\" && git push GITHUBTOKEN-authored pushes don't re-trigger gollum, so there's no loop. (The wiki must already have at least one page — GitHub doesn't create the wiki repo until then.)"
+    },
+    {
+      "id": 6,
+      "page": "Add-Search",
+      "title": "Add search to your wiki",
+      "heading": "Non-GitHub wikis & docs sites",
+      "anchor": "non-github-wikis--docs-sites",
+      "text": "The index format, the builder, and the search app are not GitHub-only — only the auto-detecting bookmarklet is (it recognizes github.com/ / /wiki/ URLs). For any other site: Build with an explicit URL template: npx wiki-search-index --wiki ./docs \\ --url-template 'https://example.com/docs/{page}' --name 'Example docs' Host the resulting search-index.json anywhere CORS-readable. Link readers to the app with that index: https://uhop.github.io/wiki-search/app/?index=https://example.com/search-index.json The one-click bookmarklet won't auto-detect a non-GitHub site, but you can save a site-specific bookmarklet that opens the app with your ?index= URL — or just use the direct link above. --- See also: Index Format · Architecture · builder options."
+    },
+    {
+      "id": 7,
       "page": "Architecture",
       "title": "Architecture",
       "heading": "Architecture",
@@ -15,7 +71,7 @@
       "text": "wiki-search is four decoupled pieces around one self-describing artifact — the index. Nothing hardcodes GitHub; the index's own metadata drives every link."
     },
     {
-      "id": 1,
+      "id": 8,
       "page": "Architecture",
       "title": "Architecture",
       "heading": "Path P — the \"Flip-It\" popup",
@@ -23,7 +79,7 @@
       "text": "The hard constraint is the wiki page's Content-Security-Policy: no external scripts on the page itself. The workaround is to not run on the page at all. The bookmarklet is a permanent, thin window.open stub. All logic lives in a search app hosted on our own origin (GitHub Pages). A window.opened window is a new top-level browsing context, so the host wiki page's CSP does not govern it — the app has full engine freedom and is updatable without re-saving the bookmark. This is the Flipboard \"Flip It\" pattern. The cost: the popup is cross-origin to the wiki, so it can't reach into the page's DOM. Positioning therefore rides on link URLs (Text Fragments), not DOM manipulation."
     },
     {
-      "id": 2,
+      "id": 9,
       "page": "Architecture",
       "title": "Architecture",
       "heading": "The pieces",
@@ -31,7 +87,7 @@
       "text": "Piece Role ------- ------ builder/ wiki-index CLI: Markdown → a deterministic, self-describing index. engine/ The search core — ranks sections for a query. app/ The search page: loads + validates an index, searches, links to results. bookmarklet/ The thin window.open stub + its minifier."
     },
     {
-      "id": 3,
+      "id": 10,
       "page": "Architecture",
       "title": "Architecture",
       "heading": "The index",
@@ -39,7 +95,7 @@
       "text": "A single JSON document with a version, a site block (name, urlTemplate, fragments), and a docs array of indexed sections. Result URLs are built purely from site.urlTemplate — see Index Format for the full contract. The builder is deterministic (pages sorted, sections in document order, sequential ids, no timestamps), so a CI git diff --exit-code can detect a stale committed index."
     },
     {
-      "id": 4,
+      "id": 11,
       "page": "Architecture",
       "title": "Architecture",
       "heading": "Positioning — Text Fragments",
@@ -47,7 +103,7 @@
       "text": "Results are real links carrying a Text Fragment directive: …/wiki/Page#anchor::text=phrase. The #anchor scrolls to the section; the ::text= highlights the exact match where supported (Chrome/Edge, Safari 18.2+, Firefox 131+). Text Fragments fire only on user-initiated navigation, so results must be genuine link clicks, never scripted navigation — and the graceful fallback on older browsers is plain anchor scrolling."
     },
     {
-      "id": 5,
+      "id": 12,
       "page": "Architecture",
       "title": "Architecture",
       "heading": "Hosting & staleness",
@@ -55,7 +111,7 @@
       "text": "The index lives in the wiki repo and is served via raw.githubusercontent.com (which sits in the GitHub wiki page's CSP connect-src and sends access-control-allow-origin: ), so both the standalone app and any future inline client can fetch it cross-origin. A wiki pre-commit hook regenerates the index on edit, and the main repo's CI gates staleness with git diff --exit-code."
     },
     {
-      "id": 6,
+      "id": 13,
       "page": "Design-Decisions",
       "title": "Design Decisions",
       "heading": "Design Decisions",
@@ -63,7 +119,7 @@
       "text": "The decisions that shape wiki-search, each with the alternative it beat and the research behind it."
     },
     {
-      "id": 7,
+      "id": 14,
       "page": "Design-Decisions",
       "title": "Design Decisions",
       "heading": "D1 — Keep wikis open; bolt search on, don't migrate to Pages",
@@ -71,7 +127,7 @@
       "text": "Open GitHub wikis are proven safe at fleet scale (years, zero malicious edits — authenticated, reversible, accountable) and uniquely cheap for community fixes and experience-based how-tos. Search's value is real and achievable over the wiki without abandoning it. So the wiki stays canonical and we build a search appliance beside it — rather than migrating docs into GitHub Pages for the sake of search."
     },
     {
-      "id": 8,
+      "id": 15,
       "page": "Design-Decisions",
       "title": "Design Decisions",
       "heading": "D2 — Path P (the popup) over inline injection or a plain redirect",
@@ -79,7 +135,7 @@
       "text": "window.open to our own origin is CSP-immune, so the bookmarklet stays a thin stub and all power/updatability lives on our origin. It beats: Inline injection (inject an engine into the GitHub page): CSP-constrained — inline-only engine, frozen at bookmark time, index-from-raw-only. Its one edge, in-place DOM highlighting, is mooted by Text Fragments anyway. A plain redirect page: loses the floating, no-context-lost feel of a popup. The trade-off accepted: the popup is cross-origin to the wiki, so positioning rides on Text-Fragment links instead of DOM highlighting."
     },
     {
-      "id": 9,
+      "id": 16,
       "page": "Design-Decisions",
       "title": "Design Decisions",
       "heading": "D3 — A self-describing, versioned index",
@@ -87,7 +143,7 @@
       "text": "The index carries its own site.urlTemplate, so result URLs are built mechanically with no hardcoded github.com. Clients validate (version + required fields) then use, else fail gracefully and explain. This is what makes the kit reusable beyond any one site. See Index Format."
     },
     {
-      "id": 10,
+      "id": 17,
       "page": "Design-Decisions",
       "title": "Design Decisions",
       "heading": "D4 — Positioning via Text Fragments on real link clicks",
@@ -95,7 +151,7 @@
       "text": "#anchor::text=phrase — section anchor as a fallback plus phrase highlight where supported. Text Fragments fire only on user-initiated navigation, so results must be real links, never scripted navigation."
     },
     {
-      "id": 11,
+      "id": 18,
       "page": "Design-Decisions",
       "title": "Design Decisions",
       "heading": "D5 — Index in the wiki repo; deterministic builder; staleness gates",
@@ -103,7 +159,7 @@
       "text": "Hosted via raw.githubusercontent.com (in the wiki page CSP's connect-src, CORS ). Deterministic output (sorted, no timestamps) so CI git diff --exit-code can gate a stale index; a wiki pre-commit hook regenerates on edit."
     },
     {
-      "id": 12,
+      "id": 19,
       "page": "Design-Decisions",
       "title": "Design Decisions",
       "heading": "D6 — A general-purpose tool, not a uhop-only one",
@@ -111,7 +167,7 @@
       "text": "Ships adoption docs and the index-format contract so anyone can incorporate it."
     },
     {
-      "id": 13,
+      "id": 20,
       "page": "Design-Decisions",
       "title": "Design Decisions",
       "heading": "Research facts (live-probed 2026-06-04)",
@@ -119,31 +175,39 @@
       "text": "GitHub wiki-page CSP connect-src includes raw.githubusercontent.com (plus api.github.com, 'self'); raw serves wiki files with access-control-allow-origin: — so a bookmarklet/app can fetch a wiki-hosted index. script-src is github.githubassets.com only — no external scripts, no unsafe-eval, no wasm-unsafe-eval → Pagefind (WASM) is dead on-page; any in-page engine would have to be inline (mooted by Path P). No Document-Policy: force-load-at-top, so Text Fragments activate on wiki pages. Text Fragments: user-initiated navigation only; supported in Chrome/Edge, Safari 18.2+ (Dec 2024), Firefox 131+ (Oct 2024). javascript: bookmarklet execution is exempt from CSP (user-initiated); Firefox fixed its old bookmarklet-CSP bug (Bugzilla 866522)."
     },
     {
-      "id": 14,
+      "id": 21,
       "page": "Home",
       "title": "wiki-search",
       "heading": "wiki-search",
       "anchor": "wiki-search",
-      "text": "A reusable, self-describing search kit for any wiki or docs site. Generate a versioned JSON index from your docs, host it anywhere CORS-readable, and point a hosted search app and/or a bookmarklet at it. Clients assume nothing beyond a self-describing JSON contract; every failure explains itself. It exists because open GitHub wikis are excellent for docs but have no good search — and their Content-Security-Policy blocks on-page search engines. wiki-search bolts search beside the wiki instead of migrating docs away from it."
+      "text": "GitHub wikis are great for docs but have no real search. wiki-search adds it — a bookmarklet (plus a hosted search page) that searches a wiki and takes you straight to the matching section, without moving your docs off the wiki."
     },
     {
-      "id": 15,
+      "id": 22,
       "page": "Home",
       "title": "wiki-search",
-      "heading": "Start here",
-      "anchor": "start-here",
-      "text": "Overview — the idea, the problem it solves, the guiding principle. Architecture — how it works (the \"Flip-It\" popup, the index, positioning). Design Decisions — what we chose, what we rejected, and the research behind it. Index Format — the versioned, self-describing JSON contract. Roadmap — the plan and current status."
+      "heading": "Search",
+      "anchor": "search",
+      "text": "🔍 Search this wiki · install the bookmarklet to search any wiki in place · or use GitHub's own search box."
     },
     {
-      "id": 16,
+      "id": 23,
       "page": "Home",
       "title": "wiki-search",
-      "heading": "Try it",
-      "anchor": "try-it",
-      "text": "git clone --recursive https://github.com/uhop/wiki-search.git cd wiki-search node builder/wiki-index.mjs --wiki ./wiki --stdout # build this wiki's index python3 -m http.server 8080 # then open /app/ The project is early — the architecture is settled and the builder works; the app and bookmarklet are being built out phase by phase (see Roadmap)."
+      "heading": "Add it to your own wiki",
+      "anchor": "add-it-to-your-own-wiki",
+      "text": "See Add Search — build an index from your Markdown with npx wiki-search-index, commit it, and drop in a one-line Search section. Keeping it fresh (manual, agent, or a GitHub Action) is covered there too."
     },
     {
-      "id": 17,
+      "id": 24,
+      "page": "Home",
+      "title": "wiki-search",
+      "heading": "Learn more",
+      "anchor": "learn-more",
+      "text": "Overview — the idea, the problem it solves, the guiding principle. Architecture — how it works (the popup, the index, positioning). Design Decisions — what we chose, what we rejected, and the research behind it. Index Format — the versioned, self-describing JSON contract. Roadmap — the plan and current status."
+    },
+    {
+      "id": 25,
       "page": "Index-Format",
       "title": "Index Format",
       "heading": "Index Format",
@@ -151,7 +215,7 @@
       "text": "A wiki-search index is a single, self-describing JSON document. A client assumes nothing beyond this contract: it validates the version and required fields, then builds result links purely from the index's own metadata. Any site that emits this shape is searchable. This is the human-facing summary; the repo's INDEX-FORMAT.md is the source of truth."
     },
     {
-      "id": 18,
+      "id": 26,
       "page": "Index-Format",
       "title": "Index Format",
       "heading": "Shape",
@@ -159,7 +223,7 @@
       "text": "{ \"v\": 1, \"site\": { \"name\": \"wiki-search wiki\", \"urlTemplate\": \"https://github.com/uhop/wiki-search/wiki/{page}\", \"fragments\": true }, \"docs\": [ { \"id\": 0, \"page\": \"Architecture\", \"title\": \"Architecture\", \"heading\": \"The pieces\", \"anchor\": \"the-pieces\", \"text\": \"full section text…\" } ] }"
     },
     {
-      "id": 19,
+      "id": 27,
       "page": "Index-Format",
       "title": "Index Format",
       "heading": "Fields",
@@ -167,7 +231,7 @@
       "text": "v — format version (1). Clients reject versions they don't understand. site.name — human label for the corpus. site.urlTemplate — result-URL template; must contain {page}. No hardcoded host. site.fragments — true if the target renders Text Fragments; when false, clients omit ::text=. docs[].id — stable integer, sequential in build order. docs[].page — the {page} substitution (for GitHub wikis, the page's URL segment, Foo-Bar). docs[].title — page display title. docs[].heading — section heading (falls back to the page title for the page top). docs[].anchor — in-page anchor slug; \"\" means the page top. docs[].text — plain-text section body (markdown stripped), for the engine."
     },
     {
-      "id": 20,
+      "id": 28,
       "page": "Index-Format",
       "title": "Index Format",
       "heading": "Building a result URL",
@@ -175,7 +239,7 @@
       "text": "base = urlTemplate.replace(\"{page}\", encodeURIComponent(doc.page)) hash = doc.anchor (omit if empty) text = \"::text=\" + matchedPhrase (only if site.fragments and a phrase) url = base + (\"#\" + hash + text if any)"
     },
     {
-      "id": 21,
+      "id": 29,
       "page": "Index-Format",
       "title": "Index Format",
       "heading": "Validation (verify-or-explain)",
@@ -183,7 +247,7 @@
       "text": "On any failure the client shows a specific message, never a blank box: the index is fetchable (else 404 / network / no CORS); it is valid JSON; v is supported (else \"format vN unsupported — app or index out of date\"); site.urlTemplate is present and contains {page}; docs is a non-empty array, each entry having page, title, text."
     },
     {
-      "id": 22,
+      "id": 30,
       "page": "Index-Format",
       "title": "Index Format",
       "heading": "Versioning",
@@ -191,7 +255,7 @@
       "text": "v increases only on a breaking change. Additive optional fields don't bump v; clients ignore unknown fields, and a client meeting a higher v than it knows stops and says so rather than guessing."
     },
     {
-      "id": 23,
+      "id": 31,
       "page": "Overview",
       "title": "Overview",
       "heading": "Overview",
@@ -199,7 +263,7 @@
       "text": "Overview"
     },
     {
-      "id": 24,
+      "id": 32,
       "page": "Overview",
       "title": "Overview",
       "heading": "The problem",
@@ -207,7 +271,7 @@
       "text": "Open GitHub wikis are uniquely good for documentation: anyone can fix a typo or add an experience-based how-to, edits are authenticated, reversible, and accountable, and the open-edit model has proven safe at fleet scale. But wikis have no real search — GitHub's built-in wiki search is weak, and you can't bolt a search engine onto a wiki page because GitHub serves it under a strict Content-Security-Policy that blocks external scripts, eval, and WebAssembly (so client-side engines like Pagefind are dead on-page). Search matters because it decouples findability from information architecture: readers stop depending on perfect page organization, and the person who inherits a project can find the one paragraph they need."
     },
     {
-      "id": 25,
+      "id": 33,
       "page": "Overview",
       "title": "Overview",
       "heading": "The idea",
@@ -215,7 +279,7 @@
       "text": "Don't migrate docs into something more searchable — keep the wiki and bolt search beside it. wiki-search is three small, decoupled parts: A builder turns a wiki's Markdown into a compact, versioned JSON index. The index is self-describing: it carries its own site.urlTemplate, so result links are built mechanically with no hardcoded host. A search app (and a one-line bookmarklet) loads that index, searches it, and links to the matching section — highlighting the exact phrase where the browser supports it."
     },
     {
-      "id": 26,
+      "id": 34,
       "page": "Overview",
       "title": "Overview",
       "heading": "The guiding principle",
@@ -223,7 +287,7 @@
       "text": "Assume nothing; explain everything. A client validates the index's version and required fields, then uses it — and on any failure (missing index, bad JSON, unsupported version, missing fields) it shows a specific message rather than a blank result box. Because the contract is self-describing and versioned, anyone can adopt it: generate an index from your docs, host it anywhere CORS-readable, and point the app at it. wiki-search is not GitHub-specific — a non-GitHub site just ships a different urlTemplate. See Architecture for how the pieces fit together, and Design Decisions for why it's built this way."
     },
     {
-      "id": 27,
+      "id": 35,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Roadmap",
@@ -231,7 +295,7 @@
       "text": "The plan, phase by phase. Spikes come first because they de-risk the whole approach before any polish is built."
     },
     {
-      "id": 28,
+      "id": 36,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 0 — Spikes (de-risking)",
@@ -239,7 +303,7 @@
       "text": "S1 — Path P end-to-end. A bookmarklet window.opens the app; the popup fetches an index and searches under a real GitHub wiki page's CSP. Status: built (spikes/s1/), pending the manual browser gate. S2 — Text-fragment positioning. Confirm #anchor::text= highlight across browsers, spike same-tab navigation, confirm anchor-only fallback, and handle GitHub's user-content- anchor quirk. Status: built (spikes/s2/) with a deterministic local probe, pending the cross-browser checklist. S3 — Builder on a real wiki. Run the builder over a real wiki, compare relevance against GitHub's native search, and measure raw/gzip index size. Status: blocked on real wiki content — this very wiki is the corpus."
     },
     {
-      "id": 29,
+      "id": 37,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 1 — Index format + builder",
@@ -247,7 +311,7 @@
       "text": "The versioned, self-describing Index Format and the wiki-index CLI (Markdown → deterministic per-section index, GitHub-anchor-aware). Status: shipped — builder/, with tests."
     },
     {
-      "id": 30,
+      "id": 38,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 2 — Standalone search app",
@@ -255,7 +319,7 @@
       "text": "?wiki=owner/repo / ?index=url loading with full verify-or-explain (404 / bad JSON / unsupported version / missing fields). In progress."
     },
     {
-      "id": 31,
+      "id": 39,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 3 — Bookmarklet, popup, and host",
@@ -263,7 +327,7 @@
       "text": "The window.open stub (generic-GitHub + bring-your-own-index), popup search mode, a bookmarklet builder + bookmark host, and a read-only help/FAQ."
     },
     {
-      "id": 32,
+      "id": 40,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 4 — Positioning polish",
@@ -271,7 +335,7 @@
       "text": "Text-fragment links and same-tab navigation via a named target (the only same-tab option that preserves the highlight)."
     },
     {
-      "id": 33,
+      "id": 41,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 5 — Adoption + advertise",
@@ -279,7 +343,7 @@
       "text": "An \"add search to your own wiki/Pages\" guide, plus folding the bookmarklet and standalone-search link into the wiki's own navigation."
     },
     {
-      "id": 34,
+      "id": 42,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 6 — Staleness automation",
@@ -287,7 +351,7 @@
       "text": "The builder in the wiki's pre-commit hook, and a main-repo CI git diff --exit-code gate so a stale index can't land."
     },
     {
-      "id": 35,
+      "id": 43,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Open questions",
