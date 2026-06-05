@@ -12,11 +12,11 @@ it.
 
 ## Start here
 
-- **[[Overview]]** — the idea, the problem it solves, the guiding principle.
-- **[[Architecture]]** — how it works (the "Flip-It" popup, the index, positioning).
-- **[[Design Decisions]]** — what we chose, what we rejected, and the research behind it.
-- **[[Index Format]]** — the versioned, self-describing JSON contract.
-- **[[Roadmap]]** — the plan and current status.
+- **[Overview](Overview)** — the idea, the problem it solves, the guiding principle.
+- **[Architecture](Architecture)** — how it works (the "Flip-It" popup, the index, positioning).
+- **[Design Decisions](Design-Decisions)** — what we chose, what we rejected, and the research behind it.
+- **[Index Format](Index-Format)** — the versioned, self-describing JSON contract.
+- **[Roadmap](Roadmap)** — the plan and current status.
 
 ## Try it
 
@@ -28,4 +28,4 @@ python3 -m http.server 8080                           # then open /app/
 ```
 
 The project is early — the architecture is settled and the builder works; the
-app and bookmarklet are being built out phase by phase (see [[Roadmap]]).
+app and bookmarklet are being built out phase by phase (see [Roadmap](Roadmap)).

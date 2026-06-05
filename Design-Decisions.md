@@ -30,7 +30,7 @@ rides on Text-Fragment links instead of DOM highlighting.
 The index carries its own `site.urlTemplate`, so result URLs are built
 mechanically with no hardcoded `github.com`. Clients validate (version +
 required fields) then use, else fail gracefully and explain. This is what makes
-the kit reusable beyond any one site. See [[Index Format]].
+the kit reusable beyond any one site. See [Index Format](Index-Format).
 
 ## D4 — Positioning via Text Fragments on real link clicks
 

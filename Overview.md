@@ -36,5 +36,5 @@ than a blank result box. Because the contract is self-describing and versioned,
 CORS-readable, and point the app at it. wiki-search is not GitHub-specific — a
 non-GitHub site just ships a different `urlTemplate`.
 
-See [[Architecture]] for how the pieces fit together, and [[Design Decisions]]
+See [Architecture](Architecture) for how the pieces fit together, and [Design Decisions](Design-Decisions)
 for why it's built this way.

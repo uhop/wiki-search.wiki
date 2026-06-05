@@ -18,7 +18,7 @@ approach before any polish is built.
 
 ## Phase 1 — Index format + builder
 
-The versioned, self-describing [[Index Format]] and the `wiki-index` CLI
+The versioned, self-describing [Index Format](Index-Format) and the `wiki-index` CLI
 (Markdown → deterministic per-section index, GitHub-anchor-aware). *Status:
 shipped — `builder/`, with tests.*
 

@@ -1,11 +1,11 @@
 ### wiki-search
 
-- [[Home]]
-- [[Overview]]
-- [[Architecture]]
-- [[Design Decisions]]
-- [[Index Format]]
-- [[Roadmap]]
+- [Home](Home)
+- [Overview](Overview)
+- [Architecture](Architecture)
+- [Design Decisions](Design-Decisions)
+- [Index Format](Index-Format)
+- [Roadmap](Roadmap)
 
 ---
 

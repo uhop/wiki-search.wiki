@@ -31,7 +31,7 @@ manipulation.
 
 A single JSON document with a version, a `site` block (`name`, `urlTemplate`,
 `fragments`), and a `docs` array of indexed sections. Result URLs are built
-purely from `site.urlTemplate` — see [[Index Format]] for the full contract.
+purely from `site.urlTemplate` — see [Index Format](Index-Format) for the full contract.
 
 The builder is **deterministic** (pages sorted, sections in document order,
 sequential ids, no timestamps), so a CI `git diff --exit-code` can detect a
