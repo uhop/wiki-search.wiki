@@ -21,7 +21,7 @@ it.
 ## Try it
 
 ```bash
-git clone --recursive git@github.com:uhop/wiki-search.git
+git clone --recursive https://github.com/uhop/wiki-search.git
 cd wiki-search
 node builder/wiki-index.mjs --wiki ./wiki --stdout   # build this wiki's index
 python3 -m http.server 8080                           # then open /app/
