@@ -306,12 +306,28 @@
       "id": 37,
       "page": "Release-notes",
       "title": "Release notes",
+      "heading": "0.1.2 (2026-06-06)",
+      "anchor": "012-2026-06-06",
+      "text": "Fix: the published CLI bin had no execute bit. builder/wiki-index.mjs was tracked in git as 100644, and npm preserves the working-tree file mode on publish (it does not auto-chmod bins), so 0.1.0 and 0.1.1 both shipped the bin as 0o644. npx wiki-search-index and global installs then failed with permission-denied — which npx surfaces as the misleading \"command not found\" — even though node builder/wiki-index.mjs and the test suite ran fine. The bin is now 100755. No code change: the 0.1.1 entity-decoding behavior is unchanged; this purely makes the published CLI runnable."
+    },
+    {
+      "id": 38,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "0.1.1 (2026-06-06)",
+      "anchor": "011-2026-06-06",
+      "text": "HTML entity decoding in text extraction. The builder now resolves HTML entities (—, →, Ӓ, 🔍, …) while reducing Markdown to searchable text. Previously they passed through verbatim and the tokenizer split them into junk terms (— → mdash, 🔍 → 128269); snippets also showed the literal entity. Now: numeric entities decode generally, so a genuinely letter-valued entity like α (α) is preserved as a real term while typographic/symbol entities (em dash, arrows, emoji) decode to characters the tokenizer discards — and snippets render the glyph. Indices for wikis written in literal Unicode (the common case) are byte-identical; only entity-using wikis change. Output stays deterministic, so the committed-index git diff --exit-code staleness gate still holds. Related (the hosted app, not the npm package): the bookmarklet's ?from= detection now resolves owner/repo from any github.com/ / page — the repo root, /actions, /pull/N, etc. — not just /wiki/… pages, so the bookmarklet works from anywhere in a repo."
+    },
+    {
+      "id": 39,
+      "page": "Release-notes",
+      "title": "Release notes",
       "heading": "0.1.0",
       "anchor": "010",
       "text": "Initial release of the wiki-search-index CLI — compiles a GitHub wiki (or any Markdown docs) into a self-describing v1 search index (see Index Format): npx wiki-search-index --wiki ./wiki → /search-index.json. GitHub-slugger-accurate anchors; deterministic output (sorted, no timestamps) so a CI git diff --exit-code can gate index staleness. Owner/repo inferred from the wiki dir's git origin; --repo / --url-template for explicit or non-GitHub sites. Ships alongside the hosted search app + the install-from-origin bookmarklet on GitHub Pages."
     },
     {
-      "id": 38,
+      "id": 40,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Roadmap",
@@ -319,7 +335,7 @@
       "text": "The plan, phase by phase. Spikes come first because they de-risk the whole approach before any polish is built."
     },
     {
-      "id": 39,
+      "id": 41,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 0 — Spikes (de-risking)",
@@ -327,7 +343,7 @@
       "text": "S1 — Path P end-to-end. A bookmarklet window.opens the app; the popup fetches an index and searches under a real GitHub wiki page's CSP. Status: built (spikes/s1/), pending the manual browser gate. S2 — Text-fragment positioning. Confirm #anchor::text= highlight across browsers, spike same-tab navigation, confirm anchor-only fallback, and handle GitHub's user-content- anchor quirk. Status: built (spikes/s2/) with a deterministic local probe, pending the cross-browser checklist. S3 — Builder on a real wiki. Run the builder over a real wiki, compare relevance against GitHub's native search, and measure raw/gzip index size. Status: blocked on real wiki content — this very wiki is the corpus."
     },
     {
-      "id": 40,
+      "id": 42,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 1 — Index format + builder",
@@ -335,7 +351,7 @@
       "text": "The versioned, self-describing Index Format and the wiki-index CLI (Markdown → deterministic per-section index, GitHub-anchor-aware). Status: shipped — builder/, with tests."
     },
     {
-      "id": 41,
+      "id": 43,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 2 — Standalone search app",
@@ -343,7 +359,7 @@
       "text": "?wiki=owner/repo / ?index=url loading with full verify-or-explain (404 / bad JSON / unsupported version / missing fields). In progress."
     },
     {
-      "id": 42,
+      "id": 44,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 3 — Bookmarklet, popup, and host",
@@ -351,7 +367,7 @@
       "text": "The window.open stub (generic-GitHub + bring-your-own-index), popup search mode, a bookmarklet builder + bookmark host, and a read-only help/FAQ."
     },
     {
-      "id": 43,
+      "id": 45,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 4 — Positioning polish",
@@ -359,7 +375,7 @@
       "text": "Text-fragment links and same-tab navigation via a named target (the only same-tab option that preserves the highlight)."
     },
     {
-      "id": 44,
+      "id": 46,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 5 — Adoption + advertise",
@@ -367,7 +383,7 @@
       "text": "An \"add search to your own wiki/Pages\" guide, plus folding the bookmarklet and standalone-search link into the wiki's own navigation."
     },
     {
-      "id": 45,
+      "id": 47,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 6 — Staleness automation",
@@ -375,7 +391,7 @@
       "text": "The builder in the wiki's pre-commit hook, and a main-repo CI git diff --exit-code gate so a stale index can't land."
     },
     {
-      "id": 46,
+      "id": 48,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Open questions",
