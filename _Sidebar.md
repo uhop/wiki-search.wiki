@@ -7,6 +7,7 @@
 - [Design Decisions](Design-Decisions)
 - [Index Format](Index-Format)
 - [Roadmap](Roadmap)
+- [Release notes](Release-notes)
 
 ---
 

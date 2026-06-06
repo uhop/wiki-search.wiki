@@ -177,37 +177,45 @@
     {
       "id": 21,
       "page": "Home",
-      "title": "wiki-search",
+      "title": "Dashboard",
+      "heading": "Dashboard",
+      "anchor": "dashboard",
+      "text": "[![Node.js CI][node-ci-img]][node-ci-url] [![NPM version][npm-img]][npm-url] [node-ci-img]: https://github.com/uhop/wiki-search/actions/workflows/tests.yml/badge.svg [node-ci-url]: https://github.com/uhop/wiki-search/actions/workflows/tests.yml [npm-img]: https://img.shields.io/npm/v/wiki-search-index.svg [npm-url]: https://npmjs.org/package/wiki-search-index"
+    },
+    {
+      "id": 22,
+      "page": "Home",
+      "title": "Dashboard",
       "heading": "wiki-search",
       "anchor": "wiki-search",
       "text": "GitHub wikis are great for docs but have no real search. wiki-search adds it — a bookmarklet (plus a hosted search page) that searches a wiki and takes you straight to the matching section, without moving your docs off the wiki."
     },
     {
-      "id": 22,
+      "id": 23,
       "page": "Home",
-      "title": "wiki-search",
+      "title": "Dashboard",
       "heading": "Search",
       "anchor": "search",
       "text": "🔍 Search this wiki · install the bookmarklet to search any wiki in place · or use GitHub's own search box."
     },
     {
-      "id": 23,
+      "id": 24,
       "page": "Home",
-      "title": "wiki-search",
+      "title": "Dashboard",
       "heading": "Add it to your own wiki",
       "anchor": "add-it-to-your-own-wiki",
       "text": "See Add Search — build an index from your Markdown with npx wiki-search-index, commit it, and drop in a one-line Search section. Keeping it fresh (manual, agent, or a GitHub Action) is covered there too."
     },
     {
-      "id": 24,
+      "id": 25,
       "page": "Home",
-      "title": "wiki-search",
+      "title": "Dashboard",
       "heading": "Learn more",
       "anchor": "learn-more",
-      "text": "Overview — the idea, the problem it solves, the guiding principle. Architecture — how it works (the popup, the index, positioning). Design Decisions — what we chose, what we rejected, and the research behind it. Index Format — the versioned, self-describing JSON contract. Roadmap — the plan and current status."
+      "text": "Overview — the idea, the problem it solves, the guiding principle. Architecture — how it works (the popup, the index, positioning). Design Decisions — what we chose, what we rejected, and the research behind it. Index Format — the versioned, self-describing JSON contract. Roadmap — the plan and current status. Release notes — version history (cliff-notes live in the README)."
     },
     {
-      "id": 25,
+      "id": 26,
       "page": "Index-Format",
       "title": "Index Format",
       "heading": "Index Format",
@@ -215,7 +223,7 @@
       "text": "A wiki-search index is a single, self-describing JSON document. A client assumes nothing beyond this contract: it validates the version and required fields, then builds result links purely from the index's own metadata. Any site that emits this shape is searchable. This is the human-facing summary; the repo's INDEX-FORMAT.md is the source of truth."
     },
     {
-      "id": 26,
+      "id": 27,
       "page": "Index-Format",
       "title": "Index Format",
       "heading": "Shape",
@@ -223,7 +231,7 @@
       "text": "{ \"v\": 1, \"site\": { \"name\": \"wiki-search wiki\", \"urlTemplate\": \"https://github.com/uhop/wiki-search/wiki/{page}\", \"fragments\": true }, \"docs\": [ { \"id\": 0, \"page\": \"Architecture\", \"title\": \"Architecture\", \"heading\": \"The pieces\", \"anchor\": \"the-pieces\", \"text\": \"full section text…\" } ] }"
     },
     {
-      "id": 27,
+      "id": 28,
       "page": "Index-Format",
       "title": "Index Format",
       "heading": "Fields",
@@ -231,7 +239,7 @@
       "text": "v — format version (1). Clients reject versions they don't understand. site.name — human label for the corpus. site.urlTemplate — result-URL template; must contain {page}. No hardcoded host. site.fragments — true if the target renders Text Fragments; when false, clients omit ::text=. docs[].id — stable integer, sequential in build order. docs[].page — the {page} substitution (for GitHub wikis, the page's URL segment, Foo-Bar). docs[].title — page display title. docs[].heading — section heading (falls back to the page title for the page top). docs[].anchor — in-page anchor slug; \"\" means the page top. docs[].text — plain-text section body (markdown stripped), for the engine."
     },
     {
-      "id": 28,
+      "id": 29,
       "page": "Index-Format",
       "title": "Index Format",
       "heading": "Building a result URL",
@@ -239,7 +247,7 @@
       "text": "base = urlTemplate.replace(\"{page}\", encodeURIComponent(doc.page)) hash = doc.anchor (omit if empty) text = \"::text=\" + matchedPhrase (only if site.fragments and a phrase) url = base + (\"#\" + hash + text if any)"
     },
     {
-      "id": 29,
+      "id": 30,
       "page": "Index-Format",
       "title": "Index Format",
       "heading": "Validation (verify-or-explain)",
@@ -247,7 +255,7 @@
       "text": "On any failure the client shows a specific message, never a blank box: the index is fetchable (else 404 / network / no CORS); it is valid JSON; v is supported (else \"format vN unsupported — app or index out of date\"); site.urlTemplate is present and contains {page}; docs is a non-empty array, each entry having page, title, text."
     },
     {
-      "id": 30,
+      "id": 31,
       "page": "Index-Format",
       "title": "Index Format",
       "heading": "Versioning",
@@ -255,7 +263,7 @@
       "text": "v increases only on a breaking change. Additive optional fields don't bump v; clients ignore unknown fields, and a client meeting a higher v than it knows stops and says so rather than guessing."
     },
     {
-      "id": 31,
+      "id": 32,
       "page": "Overview",
       "title": "Overview",
       "heading": "Overview",
@@ -263,7 +271,7 @@
       "text": "Overview"
     },
     {
-      "id": 32,
+      "id": 33,
       "page": "Overview",
       "title": "Overview",
       "heading": "The problem",
@@ -271,7 +279,7 @@
       "text": "Open GitHub wikis are uniquely good for documentation: anyone can fix a typo or add an experience-based how-to, edits are authenticated, reversible, and accountable, and the open-edit model has proven safe at fleet scale. But wikis have no real search — GitHub's built-in wiki search is weak, and you can't bolt a search engine onto a wiki page because GitHub serves it under a strict Content-Security-Policy that blocks external scripts, eval, and WebAssembly (so client-side engines like Pagefind are dead on-page). Search matters because it decouples findability from information architecture: readers stop depending on perfect page organization, and the person who inherits a project can find the one paragraph they need."
     },
     {
-      "id": 33,
+      "id": 34,
       "page": "Overview",
       "title": "Overview",
       "heading": "The idea",
@@ -279,7 +287,7 @@
       "text": "Don't migrate docs into something more searchable — keep the wiki and bolt search beside it. wiki-search is three small, decoupled parts: A builder turns a wiki's Markdown into a compact, versioned JSON index. The index is self-describing: it carries its own site.urlTemplate, so result links are built mechanically with no hardcoded host. A search app (and a one-line bookmarklet) loads that index, searches it, and links to the matching section — highlighting the exact phrase where the browser supports it."
     },
     {
-      "id": 34,
+      "id": 35,
       "page": "Overview",
       "title": "Overview",
       "heading": "The guiding principle",
@@ -287,7 +295,23 @@
       "text": "Assume nothing; explain everything. A client validates the index's version and required fields, then uses it — and on any failure (missing index, bad JSON, unsupported version, missing fields) it shows a specific message rather than a blank result box. Because the contract is self-describing and versioned, anyone can adopt it: generate an index from your docs, host it anywhere CORS-readable, and point the app at it. wiki-search is not GitHub-specific — a non-GitHub site just ships a different urlTemplate. See Architecture for how the pieces fit together, and Design Decisions for why it's built this way."
     },
     {
-      "id": 35,
+      "id": 36,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "Release notes",
+      "anchor": "release-notes",
+      "text": "Detailed release history for wiki-search-index (the npm builder). The README carries the one-line cliff-notes; this page carries the detail."
+    },
+    {
+      "id": 37,
+      "page": "Release-notes",
+      "title": "Release notes",
+      "heading": "0.1.0",
+      "anchor": "010",
+      "text": "Initial release of the wiki-search-index CLI — compiles a GitHub wiki (or any Markdown docs) into a self-describing v1 search index (see Index Format): npx wiki-search-index --wiki ./wiki → /search-index.json. GitHub-slugger-accurate anchors; deterministic output (sorted, no timestamps) so a CI git diff --exit-code can gate index staleness. Owner/repo inferred from the wiki dir's git origin; --repo / --url-template for explicit or non-GitHub sites. Ships alongside the hosted search app + the install-from-origin bookmarklet on GitHub Pages."
+    },
+    {
+      "id": 38,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Roadmap",
@@ -295,7 +319,7 @@
       "text": "The plan, phase by phase. Spikes come first because they de-risk the whole approach before any polish is built."
     },
     {
-      "id": 36,
+      "id": 39,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 0 — Spikes (de-risking)",
@@ -303,7 +327,7 @@
       "text": "S1 — Path P end-to-end. A bookmarklet window.opens the app; the popup fetches an index and searches under a real GitHub wiki page's CSP. Status: built (spikes/s1/), pending the manual browser gate. S2 — Text-fragment positioning. Confirm #anchor::text= highlight across browsers, spike same-tab navigation, confirm anchor-only fallback, and handle GitHub's user-content- anchor quirk. Status: built (spikes/s2/) with a deterministic local probe, pending the cross-browser checklist. S3 — Builder on a real wiki. Run the builder over a real wiki, compare relevance against GitHub's native search, and measure raw/gzip index size. Status: blocked on real wiki content — this very wiki is the corpus."
     },
     {
-      "id": 37,
+      "id": 40,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 1 — Index format + builder",
@@ -311,7 +335,7 @@
       "text": "The versioned, self-describing Index Format and the wiki-index CLI (Markdown → deterministic per-section index, GitHub-anchor-aware). Status: shipped — builder/, with tests."
     },
     {
-      "id": 38,
+      "id": 41,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 2 — Standalone search app",
@@ -319,7 +343,7 @@
       "text": "?wiki=owner/repo / ?index=url loading with full verify-or-explain (404 / bad JSON / unsupported version / missing fields). In progress."
     },
     {
-      "id": 39,
+      "id": 42,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 3 — Bookmarklet, popup, and host",
@@ -327,7 +351,7 @@
       "text": "The window.open stub (generic-GitHub + bring-your-own-index), popup search mode, a bookmarklet builder + bookmark host, and a read-only help/FAQ."
     },
     {
-      "id": 40,
+      "id": 43,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 4 — Positioning polish",
@@ -335,7 +359,7 @@
       "text": "Text-fragment links and same-tab navigation via a named target (the only same-tab option that preserves the highlight)."
     },
     {
-      "id": 41,
+      "id": 44,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 5 — Adoption + advertise",
@@ -343,7 +367,7 @@
       "text": "An \"add search to your own wiki/Pages\" guide, plus folding the bookmarklet and standalone-search link into the wiki's own navigation."
     },
     {
-      "id": 42,
+      "id": 45,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Phase 6 — Staleness automation",
@@ -351,7 +375,7 @@
       "text": "The builder in the wiki's pre-commit hook, and a main-repo CI git diff --exit-code gate so a stale index can't land."
     },
     {
-      "id": 43,
+      "id": 46,
       "page": "Roadmap",
       "title": "Roadmap",
       "heading": "Open questions",
