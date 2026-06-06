@@ -2,9 +2,13 @@
 
 Detailed release history for **`wiki-search-index`** (the npm builder). The README carries the one-line cliff-notes; this page carries the detail.
 
+## 0.1.3 (2026-06-06)
+
+**Fix: HTML entities are now decoded in headings, not just body text.** 0.1.1 decoded entities only while reducing Markdown to searchable text (`toPlainText`); the **heading**, **title**, and derived **anchor** paths still passed entities through verbatim. So a heading written with entities — e.g. `## 4.2.2 &mdash; 2026-05-29` — produced the junk anchor `#422-mdash-2026-05-29` instead of GitHub's real `#422--2026-05-29` (GitHub renders the entity to `—`, drops it, and the two flanking spaces collapse to `--`). That is a navigation-correctness bug: a result for such a section linked to the page top instead of the heading, and the displayed section title showed the literal `&mdash;`. The builder now runs one shared entity-decode step ahead of both github-slugger and the stored display text, so anchors and titles match GitHub. Verified live against the rendered wiki anchors (`id="user-content-…"`). As in 0.1.1, literal-Unicode wikis are byte-identical; only entity-using wikis change, and output stays deterministic so the committed-index `git diff --exit-code` staleness gate still holds.
+
 ## 0.1.2 (2026-06-06)
 
-**Fix: the published CLI bin had no execute bit.** `builder/wiki-index.mjs` was tracked in git as `100644`, and npm preserves the working-tree file mode on publish (it does not auto-chmod bins), so 0.1.0 and 0.1.1 both shipped the bin as `0o644`. `npx wiki-search-index` and global installs then failed with permission-denied — which npx surfaces as the misleading "command not found" — even though `node builder/wiki-index.mjs` and the test suite ran fine. The bin is now `100755`. No code change: the 0.1.1 entity-decoding behavior is unchanged; this purely makes the published CLI runnable.
+**Set the published CLI bin's execute bit.** `builder/wiki-index.mjs` is now tracked in git as `100755` rather than `100644` — tidy packaging hygiene. This does **not** fix a real bug: npm chmods bin targets executable on install, so the prior `0o644` mode did not actually break `npx wiki-search-index` or global installs. (The "command not found" seen while testing was a cwd/version collision — running `npx wiki-search-index` from inside the package's own repo resolves the command to the local checkout, which has no installed `.bin` — not the file mode.) No code change; the 0.1.1 entity-decoding behavior is unchanged.
 
 ## 0.1.1 (2026-06-06)
 
