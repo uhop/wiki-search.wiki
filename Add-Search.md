@@ -44,6 +44,32 @@ or use GitHub's own search box.
 Done — readers can search via the link immediately, or install the bookmarklet
 for in-page results.
 
+## Also index your README (or other repo docs)
+
+Many projects keep their real API docs in the `README.md` (or files under `docs/`),
+not the wiki. Fold those into the **same** index with `--file` so a search jumps
+straight to the right README section — results deep-link to the rendered file on
+GitHub.
+
+`--file` paths are read relative to the current directory and the link's branch is
+taken from that repo, so run the builder **from your main repo's root** (where the
+README lives) and point `--wiki` at your wiki checkout:
+
+```bash
+cd REPO                                   # your main repo (README.md is here)
+npx wiki-search-index --wiki ../REPO.wiki --file README.md --repo OWNER/REPO
+# → ../REPO.wiki/search-index.json   (commit it in the wiki, as in step 2)
+```
+
+- Repeat `--file` for more files: `--file README.md --file docs/API.md`.
+- `--branch <name>` overrides the blob branch (default: the repo's current/default branch).
+- It works **without** a wiki too — `--file README.md --repo OWNER/REPO` builds a
+  README-only index.
+- Same-host only: folded links resolve relative to the wiki URL, so the files must
+  live in the same GitHub repo.
+
+Rebuild whenever the README changes, just like the wiki pages.
+
 ## One bookmarklet, every wiki
 
 The bookmarklet isn't per-wiki. It reads the page you're on **when you click it**

@@ -33,7 +33,7 @@ is the source of truth.
 - **`site.urlTemplate`** — result-URL template; **must contain `{page}`**. No hardcoded host.
 - **`site.fragments`** — `true` if the target renders Text Fragments; when `false`, clients omit `:~:text=`.
 - **`docs[].id`** — stable integer, sequential in build order.
-- **`docs[].page`** — the `{page}` substitution (for GitHub wikis, the page's URL segment, `Foo-Bar`).
+- **`docs[].page`** — the `{page}` substitution (for GitHub wikis, the page's URL segment, `Foo-Bar`). May also be a **relative URL path** (e.g. `../blob/main/README.md`) to point a result at a file outside the wiki — see [Folding in non-wiki files](#folding-in-non-wiki-files).
 - **`docs[].title`** — page display title.
 - **`docs[].heading`** — section heading (falls back to the page title for the page top).
 - **`docs[].anchor`** — in-page anchor slug; `""` means the page top.
@@ -42,11 +42,35 @@ is the source of truth.
 ## Building a result URL
 
 ```
-base = urlTemplate.replace("{page}", encodeURIComponent(doc.page))
+base = urlTemplate.replace("{page}", encodePerSegment(doc.page))
 hash = doc.anchor                          (omit if empty)
 text = ":~:text=" + matchedPhrase          (only if site.fragments and a phrase)
 url  = base + ("#" + hash + text  if any)
 ```
+
+`encodePerSegment` runs `encodeURIComponent` on each `/`-separated segment and
+rejoins with `/`. For an ordinary single-segment page it's identical to
+`encodeURIComponent`; for a relative page it keeps the `/` and `..` literal so the
+browser can normalize the dot-segments (see below).
+
+## Folding in non-wiki files
+
+A repo file (e.g. a `README.md` that doubles as API docs) can be indexed
+alongside the wiki pages by giving its docs a **relative** `page` that climbs out
+of the wiki path:
+
+```json
+{ "id": 12, "page": "../blob/main/README.md", "title": "my-tool",
+  "heading": "Usage", "anchor": "usage", "text": "…" }
+```
+
+Against the canonical `…/wiki/{page}` template this becomes
+`…/wiki/../blob/main/README.md`, which the browser normalizes to
+`…/blob/main/README.md` on navigation (the `..` drops the `wiki` segment before
+the request is sent). Anchors and `:~:text=` apply just as they do for wiki pages.
+It's a pure `page`-value convention — no new fields, so the index stays `v: 1`.
+The builder emits these via `--file <path>` (see
+[Add Search](Add-Search#also-index-your-readme-or-other-repo-docs)).
 
 ## Validation (verify-or-explain)
 

@@ -25,7 +25,8 @@ or use GitHub's own search box.
 ## Add it to your own wiki
 
 See **[Add Search](Add-Search)** — build an index from your Markdown with
-`npx wiki-search-index`, commit it, and drop in a one-line Search section. Keeping
+`npx wiki-search-index`, commit it, and drop in a one-line Search section. You can
+even fold your README's API docs into the same index (`--file README.md`). Keeping
 it fresh (manual, agent, or a GitHub Action) is covered there too.
 
 ## Learn more
